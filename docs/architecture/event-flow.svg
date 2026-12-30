@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="436" viewBox="0 0 960 436" role="img" aria-labelledby="sdk-title sdk-desc">
+  <title id="sdk-title">Voice Trace SDK 的事件上报架构</title>
+  <desc id="sdk-desc">一通电话对应一个 Call。应用用纳秒时钟记录事件，通过非等待式入队交给有界队列。SDK 后台线程分批序列化并发送 HTTP 请求。队满或上报失败时，后续批次携带丢弃计数。接收服务由接入方提供。</desc>
+  <defs>
+    <style>
+      svg { --paper:#f5f6fa; --card:#fff; --ink:#1b2438; --muted:#47566e; --line:#ccd4e3; --wire:#65738c; --accent:#4f4fc9; --tint:#ebedff; --teal:#007465; --mint:#e7f7f3 }
+      @media (prefers-color-scheme:dark) {
+        svg { --paper:#101522; --card:#1c2335; --ink:#f3f5fc; --muted:#c3cde1; --line:#414f6a; --wire:#a0acc4; --accent:#b5b6ff; --tint:#292e53; --teal:#52dfc1; --mint:#143a3b }
+      }
+      text { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; fill:var(--ink) }
+      .paper { fill:var(--paper) }
+      .card { fill:var(--card); stroke:var(--line); stroke-width:1.5 }
+      .control { fill:var(--tint); stroke:var(--accent); stroke-width:1.8 }
+      .h { font-size:22px; font-weight:650 }
+      .s { font-size:17px; fill:var(--muted) }
+      .label { font-size:16px; fill:var(--muted); font-weight:550 }
+      .key { fill:var(--accent); font-weight:650 }
+      .icon { stroke:var(--accent); fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round }
+      .link { stroke:var(--wire); stroke-width:1.8; fill:none; marker-end:url(#end) }
+      .hint { fill:var(--mint); stroke:var(--teal); stroke-width:1.6; stroke-dasharray:6 4 }
+      .optional { stroke:var(--teal); stroke-dasharray:5 4; marker-end:url(#opt) }
+      .green { fill:var(--teal) }
+      .rule { stroke:var(--line); stroke-width:1.5 }
+      .mono {font: 16px ui-monospace, "SFMono-Regular", Consolas, monospace;fill:var(--muted)}
+      .small {font-weight:600;font-size:16px;fill:var(--muted)}
+      .violet {fill:var(--accent)}
+      .teal {fill:var(--teal)}
+      .tag {fill:var(--mint)}
+      .fill {fill:var(--tint)}
+      .block {fill:var(--card)}
+      .drop {stroke:var(--teal);stroke-width:1.7;stroke-dasharray:6 4;fill:none;marker-end:url(#opt)}
+    </style>
+    <marker id="end" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" refX="9" refY="5" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10Z" fill="var(--wire)"/>
+    </marker>
+    <marker id="opt" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" refX="9" refY="5" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="var(--teal)"/>
+    </marker>
+  </defs>
+  <rect class="paper" width="960" height="436" rx="20"/>
+  <rect x="16" y="16" width="688" height="272" rx="16" class="card"/>
+  <text x="36" y="53" class="h" text-anchor="start">Java 语音应用</text>
+  <text x="680" y="52" class="label" text-anchor="end">进程内  /  Voice Trace SDK</text>
+  <text x="838" y="53" class="label" text-anchor="middle">外部服务</text>
+  <path d="M224 168L256 168" class="link"/>
+  <path d="M448 168L480 168" class="link"/>
+  <path d="M672 168L736 168" class="link"/>
+  <text x="704" y="155" class="label" text-anchor="middle">POST</text>
+  <g>
+  <rect x="36" y="76" width="184" height="192" rx="12" class="card"/>
+  <path class="icon" transform="translate(114 94)" d="M2 11v6m6-11v16m6-20v24m6-18v12m6-9v6"/>
+  <text x="128" y="153" class="h" text-anchor="middle">通话埋点</text>
+  <text x="128" y="185" class="s" text-anchor="middle">每通一个 Call</text>
+  <text x="128" y="210" class="s" text-anchor="middle">标记时刻或区间</text>
+  <text x="128" y="246" class="label" text-anchor="middle">业务线程</text>
+  </g>
+  <g>
+  <rect x="260" y="76" width="184" height="192" rx="12" class="control"/>
+  <path class="icon" transform="translate(338 94)" d="M1 1h26v6H1ZM1 11h26v6H1ZM1 21h26v6H1Z"/>
+  <text x="352" y="153" class="h key" text-anchor="middle">有界队列</text>
+  <text x="352" y="185" class="s" text-anchor="middle">默认 8,192 条</text>
+  <text x="352" y="210" class="s" text-anchor="middle">队满立即返回</text>
+  <text x="352" y="246" class="mono" text-anchor="middle">offer()</text>
+  </g>
+  <g>
+  <rect x="484" y="76" width="184" height="192" rx="12" class="control"/>
+  <path class="icon" transform="translate(562 94)" d="M1 13L26 2l-8 24-6-9-11-4ZM12 17L26 2"/>
+  <text x="576" y="153" class="h key" text-anchor="middle">后台发送</text>
+  <text x="576" y="185" class="s" text-anchor="middle">每批最多 128 条</text>
+  <text x="576" y="210" class="s" text-anchor="middle">序列化为 JSON</text>
+  <text x="576" y="246" class="label" text-anchor="middle">独立发送线程</text>
+  </g>
+  <g>
+  <rect x="740" y="76" width="200" height="192" rx="12" class="card"/>
+  <path class="icon" transform="translate(826 94)" d="M2 6a12 4 0 1 0 24 0a12 4 0 1 0-24 0v16a12 4 0 0 0 24 0V6M2 14a12 4 0 0 0 24 0"/>
+  <text x="840" y="153" class="h" text-anchor="middle">事件采集端</text>
+  <text x="840" y="185" class="s" text-anchor="middle">接收批量事件</text>
+  <text x="840" y="210" class="s" text-anchor="middle">返回 2xx 确认</text>
+  <text x="840" y="246" class="label" text-anchor="middle">由接入方提供</text>
+  </g>
+  <path class="drop" d="M352 272V316"/><path class="drop" d="M576 272V316"/>
+  <rect x="16" y="320" width="924" height="96" rx="14" class="tag"/>
+  <text x="40" y="358" class="h green" text-anchor="start">丢弃计数</text>
+  <text x="40" y="388" class="mono" text-anchor="start">dropped</text>
+  <text x="192" y="358" class="s" text-anchor="start">队列已满时丢弃新事件，上报失败时丢弃该批事件。</text>
+  <text x="192" y="389" class="s" text-anchor="start">计数随下一批事件上报。已丢弃的内容不会重发。</text>
+</svg>
